@@ -133,6 +133,19 @@
   .chip:hover { color: var(--ink); border-color: var(--muted); }
   .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
+  /* ── 타임라인 ── */
+  .sec { margin: 0 0 1rem; font-size: 1.5rem; letter-spacing: -.02em; }
+  .timeline { padding-bottom: 3.5rem; }
+  .timeline:empty { display: none; }
+  .tl-row { display: grid; grid-template-columns: 6.5rem 11rem 1fr; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--line); font-size: .95rem; line-height: 1.65; }
+  .tl-row time { color: var(--muted); }
+  .tl-row a { font-weight: 600; text-decoration: none; }
+  .tl-row a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .tl-row i { display: inline-block; width: .6rem; height: .6rem; margin-right: .5rem; border-radius: 50%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .tl-row p { margin: 0; }
+  .tl-row code { font: 500 .88em "IBM Plex Mono", ui-monospace, monospace; background: var(--code-bg); padding: .1em .35em; border-radius: var(--r-s); }
+  #tl-more { margin-top: 1rem; }
+
   /* ── 카드 그리드 ── */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.25rem; padding-bottom: 6rem; }
   .card {
@@ -189,6 +202,8 @@
     .hero { grid-template-columns: 1fr; gap: 1rem; padding: 2.5rem 0 2rem; }
     .scope { width: min(100% - 7rem, 20rem); margin: 2.5rem auto; }
     .grid { grid-template-columns: 1fr; }
+    .tl-row { grid-template-columns: auto 1fr; gap: .2rem 1rem; }
+    .tl-row p { grid-column: 1 / -1; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -226,6 +241,8 @@
   본문 템플릿: ## 한 줄 정의 / ## 최신 소식 / ## 주목받은 이유 / ## 핵심 기능 / ## 활용 팁 / ## 관련 링크
   지원 문법: ## 제목, 목록(-, 1.), **굵게**, `코드`, ``` 코드블록, > 인용, [링크](https://…)
   '최신 소식'은 글을 쓰는 날 검색해서 최근 한두 달 소식을 날짜와 함께 적고, 확인한 날짜를 밝힌다.
+  사건은 "- **12월 4일**: 내용" 형식으로 적는다. 이 줄들이 첫 화면의 '최근 움직임' 타임라인이 된다.
+  ("11월", "9~10월", "12월 2~3일", "2025년 12월 30일"도 된다. 굵은 날짜가 없는 줄은 타임라인에 안 나온다.)
   1년 넘은 소식은 최신 소식에 넣지 않는다. 새 소식을 못 찾았으면 못 찾았다고 적는다.
   이름이 같은 서비스가 여럿이면 어느 것인지 먼저 확인한다(예: 피클은 pickle.com의 한국 에이전트 앱).
   '주목받은 이유'의 수치는 출처(회사 발표, 보도)를 밝히고 관련 링크에 근거를 단다.
@@ -349,7 +366,7 @@
 - **12월 4일**: Qwen 4 세대의 첫 오픈 가중치 모델 Qwen4-35B-A3B가 나왔다. Apache 2.0 라이선스이고 Hugging Face와 ModelScope에서 무료로 내려받는다.
 - **12월 4일**: 이 모델은 컨텍스트 100만 토큰에 GPU 한 장이나 고사양 노트북에서 돌아가도록 만들어졌다. Artificial Analysis 기준 작업당 비용이 0.55달러로, 이전 모델의 6분의 1 수준이라고 보도됐다.
 - **11월 16일**: 유료 플래그십 Qwen4-Max가 나왔다. 가중치는 비공개이고 Alibaba Cloud에서만 쓴다. 입력 100만 토큰당 1.50달러다.
-- **미정**: Qwen 4 27B는 아직 나오지 않았고 일정도 발표되지 않았다.
+- Qwen 4 27B는 아직 나오지 않았고 일정도 발표되지 않았다.
 
 ## 주목받은 이유
 
@@ -624,7 +641,7 @@ API로만 쓰는 Gemini와 달리 가중치가 공개되어 있어, 스마트폰
 
 2026년 12월 6일에 확인한 내용이다.
 
-- **11~12월**: 새 모델 공개는 찾지 못했다. 아래가 확인된 가장 최근 소식이다.
+- 11~12월에는 새 모델 공개를 찾지 못했다. 아래가 확인된 가장 최근 소식이다.
 - **7월 15일**: Gemma 4의 오류 수정과 성능 개선을 묶은 업데이트가 나왔다.
 - **6월 10일**: Google의 첫 오픈 가중치 텍스트 확산 모델 DiffusionGemma 26B-A4B가 나왔다고 한 추적 사이트가 전한다.
 - **6월 3일**: 메모리 16GB 노트북에서 돌아가는 멀티모달 모델 Gemma 4 12B가 나왔다.
@@ -669,7 +686,7 @@ API로만 쓰는 Gemini와 달리 가중치가 공개되어 있어, 스마트폰
 
 2026년 12월 6일에 확인한 내용이다.
 
-- **11~12월**: 새 소식은 찾지 못했다. 아래가 확인된 가장 최근 흐름이다.
+- 11~12월에는 새 소식을 찾지 못했다. 아래가 확인된 가장 최근 흐름이다.
 - **8월 11일**: Manus가 독립 회사로 돌아간다고 공식 블로그에서 밝혔다. 일부 지역의 규제를 따르기 위한 조치라고 설명했고, 일부 이용자는 데이터를 잃을 수 있다고 보도됐다.
 - **8월**: Tencent가 최대 외부 주주가 될 예정이라고 보도됐다.
 - **6월**: Meta가 인수를 되돌리는 작업을 시작했다고 Bloomberg가 보도했다.
@@ -718,7 +735,7 @@ TikTok을 만든 ByteDance의 Seed 팀이 개발했다.
 2026년 12월 6일에 확인한 내용이다.
 
 - **11월**: 더 싼 등급인 Seedance 2.5 Flash가 나왔다고 한 곳에서 전한다. 다른 출처로 확인하지는 못했다.
-- **11월 25일 기준**: Seedance 3.0은 공식 발표가 없다.
+- 11월 25일 기준으로 Seedance 3.0은 공식 발표가 없다.
 - **6~7월**: Seedance 2.5가 나왔다. 한 번에 만드는 영상 길이가 15초에서 30초로 늘었다. 공개일은 6월 23일(Volcano Engine 행사)과 7월 31일로 출처마다 다르다.
 
 ## 주목받은 이유
@@ -754,11 +771,11 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ponytail: 문서 상단 주석에 적은 문법만 지원하는 미니 마크다운. 표·이미지·중첩 목록이 필요해지면 marked로 교체.
-function md(src) {
-  const inline = s => esc(s)
+const inline = s => esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+function md(src) {
   const lines = src.trim().split('\n'), out = [];
   let i = 0, m;
   const take = re => { const got = []; while (i < lines.length && (m = lines[i].match(re))) { got.push(m[1]); i++; } return got; };
@@ -798,10 +815,26 @@ posts.forEach((p, i) => {
   p.r = 13 + 30 * (posts.length > 1 ? i / (posts.length - 1) : 0);
 });
 
+// 최신 소식의 "- **12월 4일**: 내용" 줄 → 타임라인. 연도가 없으면 글 날짜 기준으로 추정(글 날짜보다 뒤의 달이면 전년).
+// ponytail: 한국어 날짜 라벨을 정규식으로 읽는다. 표기가 다양해지면 줄마다 ISO 날짜를 따로 두는 쪽으로 바꾼다.
+function newsKey(label, y, m0) {
+  const m = +(label.match(/(\d+)월/) || [])[1], d = +(label.match(/(\d+)일/) || [])[1] || 0;
+  if (!m) return 0;
+  const year = +(label.match(/(\d{4})년/) || [])[1] || (m > m0 ? y - 1 : y);
+  return year * 10000 + m * 100 + d;
+}
+console.assert(newsKey('9~10월', 2026, 12) === 20261000 && newsKey('12월 2~3일', 2026, 1) === 20251203 && newsKey('미정', 2026, 12) === 0, 'newsKey 자가 점검 실패');
+const timeline = posts.flatMap(p => {
+  const [y, m0] = p.date.split('-').map(Number);
+  const sec = (p.body.split(/^## 최신 소식$/m)[1] || '').split(/^## /m)[0];
+  return [...sec.matchAll(/^- \*\*([^*]+)\*\*:\s*(.+)$/gm)]
+    .map(([, label, text]) => ({ p, label, text, key: newsKey(label, y, m0) })).filter(n => n.key);
+}).sort((a, b) => b.key - a.key);
+
 const polar = (deg, r) => { const a = deg * Math.PI / 180; return `left:${50 + r * Math.sin(a)}%;top:${50 - r * Math.cos(a)}%`; };
 const metaHTML = p => `<div class="meta">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}<time datetime="${p.date}">${p.date.replaceAll('-', '.')}</time></div>`;
 
-let tag = '', query = '';
+let tag = '', query = '', tlAll = false;
 const matches = p => (!tag || p.tags.includes(tag)) &&
   (!query || [p.title, p.summary, p.tags.join(' '), p.body].join(' ').toLowerCase().includes(query));
 
@@ -830,6 +863,8 @@ function listView() {
     <div class="filters" role="group" aria-label="카테고리 필터">
       ${['', ...CATS].map(c => `<button class="chip" data-tag="${c}">${c || '전체'}</button>`).join('')}
     </div>
+    <section class="timeline" id="tl"></section>
+    <h2 class="sec">전체 글</h2>
     <section class="grid" id="grid" aria-live="polite"></section>`;
   drawGrid();
 }
@@ -843,7 +878,17 @@ function drawGrid() {
       <p>${esc(p.summary)}</p>
       ${metaHTML(p)}
     </a>`).join('') || `<p class="empty">조건에 맞는 글이 없습니다. 검색어를 지우거나 '전체'를 눌러 보세요.</p>`;
-  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.tag === tag));
+  const news = timeline.filter(n => matches(n.p));
+  $('#tl').innerHTML = !news.length ? '' : `
+    <h2 class="sec">최근 움직임</h2>
+    ${(tlAll ? news : news.slice(0, 8)).map(n => `
+      <div class="tl-row" data-slug="${n.p.slug}">
+        <time>${esc(n.label)}</time>
+        <a href="#/${n.p.slug}"><i style="background:${esc(n.p.color || 'var(--blip)')}"></i>${esc(n.p.title)}</a>
+        <p>${inline(n.text)}</p>
+      </div>`).join('')}
+    ${news.length > 8 ? `<button class="chip" id="tl-more">${tlAll ? '최근 8건만 보기' : `전체 ${news.length}건 보기`}</button>` : ''}`;
+  document.querySelectorAll('.chip[data-tag]').forEach(c => c.setAttribute('aria-pressed', c.dataset.tag === tag));
   document.querySelectorAll('.sector').forEach(s => s.classList.toggle('on', s.dataset.cat === tag));
   document.querySelectorAll('.blip').forEach(b => b.classList.toggle('off', !shown.some(p => p.slug === b.dataset.slug)));
 }
@@ -873,12 +918,12 @@ $('#q').addEventListener('input', e => {
 });
 $('#app').addEventListener('click', e => {
   const chip = e.target.closest('.chip');
-  if (chip) { tag = chip.dataset.tag; drawGrid(); }
+  if (chip) { chip.id === 'tl-more' ? tlAll = !tlAll : tag = chip.dataset.tag; drawGrid(); }
 });
-// 카드에 올리면 레이더의 해당 점이 반응
+// 카드나 타임라인 줄에 올리면 레이더의 해당 점이 반응
 for (const [ev, on] of [['mouseover', true], ['mouseout', false]])
   $('#app').addEventListener(ev, e => {
-    const card = e.target.closest('.card');
+    const card = e.target.closest('.card, .tl-row');
     if (card) $(`.blip[data-slug="${card.dataset.slug}"]`)?.classList.toggle('hot', on);
   });
 $('#theme').addEventListener('click', () => {
