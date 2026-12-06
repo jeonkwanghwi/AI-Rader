@@ -118,7 +118,7 @@
     font-size: .8rem; font-weight: 600; color: var(--ink); white-space: nowrap;
     opacity: 0; transition: opacity .2s;
   }
-  .blip.named span, .blip:hover span, .blip:focus-visible span, .blip.hot span { opacity: 1; }
+  .blip:hover span, .blip:focus-visible span, .blip.hot span { opacity: 1; }
   .blip:hover, .blip.hot { transform: scale(1.6); }
   .blip.off { opacity: .15; }
 
@@ -223,8 +223,11 @@
     data-date     YYYY-MM-DD. 최근 글일수록 레이더 중심에 가깝다.
     data-icon     카드 타일에 들어갈 1~2글자
     data-color    레이더 점 색. 그 서비스의 대표 색(#RRGGBB). 생략하면 기본 주황.
-  본문 템플릿: ## 한 줄 정의 / ## 주목받은 이유 / ## 핵심 기능 / ## 활용 팁 / ## 관련 링크
+  본문 템플릿: ## 한 줄 정의 / ## 최신 소식 / ## 주목받은 이유 / ## 핵심 기능 / ## 활용 팁 / ## 관련 링크
   지원 문법: ## 제목, 목록(-, 1.), **굵게**, `코드`, ``` 코드블록, > 인용, [링크](https://…)
+  '최신 소식'은 글을 쓰는 날 검색해서 최근 한두 달 소식을 날짜와 함께 적고, 확인한 날짜를 밝힌다.
+  1년 넘은 소식은 최신 소식에 넣지 않는다. 새 소식을 못 찾았으면 못 찾았다고 적는다.
+  이름이 같은 서비스가 여럿이면 어느 것인지 먼저 확인한다(예: 피클은 pickle.com의 한국 에이전트 앱).
   '주목받은 이유'의 수치는 출처(회사 발표, 보도)를 밝히고 관련 링크에 근거를 단다.
   '활용 팁'에는 사용법만 적는다. 실제로 써 보지 않은 체험담·평가는 쓰지 않는다.
   주의: 본문에 "</script" 문자열을 쓰면 블록이 끊긴다.
@@ -238,9 +241,18 @@
 
 코드를 복사해 붙여 넣는 대신, 저장소를 통째로 읽고 파일을 수정하고 명령을 실행한 뒤 결과를 보고한다.
 
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **11월 9일**: Claude Fable 5.2가 나온 당일 기본 Fable 모델로 들어갔다. 컨텍스트는 100만 토큰이다.
+- **11월 12일**: 도구를 하나씩 부르는 대신 스크립트를 짜서 한 번에 실행하는 Code Mode가 실험 기능으로 추가됐다.
+- **11월**: `/code-review`는 버그와 CLAUDE.md 위반만 보고하도록 바뀌었고, 정리 제안은 새 `/simplify` 명령으로 옮겨 갔다.
+- **12월 초**: CLI 2.1.336이 나왔다. 기업용 관리 콘솔 설정과 원격 제어 기능이 보강됐다.
+
 ## 주목받은 이유
 
-- 채팅창에 코드를 붙여 넣던 방식에서, 프로젝트 전체를 읽고 스스로 작업하는 방식으로 넘어가는 흐름을 대표하는 도구가 됐다.
+- 채팅에 코드를 붙여 넣던 방식에서, 프로젝트 전체를 읽고 스스로 작업하는 방식으로 넘어가는 흐름을 대표하는 도구가 됐다.
 - 회사가 도입하기 전에 개인 개발자와 작은 팀이 먼저 직접 결제해 쓰면서 아래에서 위로 퍼졌다.
 - Anthropic 발표 기준으로 출시 6개월 만에 연환산 매출 10억 달러를 넘겼고, 2026년 2월에는 25억 달러로 보도됐다.
 
@@ -249,40 +261,284 @@
 - **코드베이스 탐색**: 파일을 스스로 검색하고 읽어서 맥락을 파악한다.
 - **직접 수정과 실행**: 파일 편집, 테스트 실행, git 커밋까지 한 흐름으로 처리한다.
 - **CLAUDE.md**: 프로젝트 규칙을 적어 두면 매 세션마다 읽고 따른다.
-- **확장**: MCP 서버, 스킬, 훅, 서브에이전트로 작업 방식을 바꿀 수 있다.
+- **확장**: MCP 서버, 스킬, 훅, 서브에이전트, 플러그인으로 작업 방식을 바꿀 수 있다.
 
 ## 활용 팁
 
-- "작동하게 해줘"보다 **"이 테스트를 통과시켜줘"**처럼 검증 가능한 목표로 말하면 완료 여부를 스스로 확인하게 할 수 있다.
+- "작동하게 해줘"보다 **"이 테스트를 통과시켜줘"**처럼 검증 가능한 목표로 말한다.
 - 큰 작업은 계획부터 받아 보고 승인한 뒤 진행시킨다.
 - 반복해서 하는 지시는 `CLAUDE.md`에 옮겨 적는다.
-
-```bash
-npm install -g @anthropic-ai/claude-code
-cd my-project && claude
-```
+- 업데이트가 잦다. 새 기능은 공식 변경 내역에서 확인한다.
 
 ## 관련 링크
 
-- [공식 문서](https://docs.claude.com/en/docs/claude-code/overview)
-- [GitHub](https://github.com/anthropics/claude-code)
+- [공식 변경 내역](https://code.claude.com/docs/en/changelog)
+- [Builder.io: 2026년 11월 업데이트 정리](https://www.builder.io/blog/claude-code-updates)
 - [Bloomberg: Anthropic을 키운 뜻밖의 히트작](https://www.bloomberg.com/news/articles/2026-02-20/the-surprise-hit-that-made-anthropic-into-an-ai-juggernaut-mlve4nc2)
+- [GitHub](https://github.com/anthropics/claude-code)
+</script>
+
+<script type="text/markdown" data-slug="pickle" data-title="피클 (Pickle)"
+  data-summary="전화, 예약, 주문, 약속 잡기를 나 대신 끝내 주는 개인 AI 에이전트 앱. 국내 플랫폼의 차단이 이어지고 있다."
+  data-tags="에이전트,생산성" data-date="2026-12-06" data-icon="Pk" data-color="#22C55E">
+## 한 줄 정의
+
+> 할 일을 대신 끝내 주는 나만의 AI 에이전트.
+
+답을 알려 주는 챗봇이 아니라, 전화를 걸고 사이트에 들어가 예약과 결제까지 직접 처리하는 모바일 앱이다. 미국 법인 Pickle, Inc.가 만들었고 iOS와 Android로 나와 있다.
+
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **12월 4일**: 네이버, 쿠팡, 무신사 등 국내 주요 플랫폼이 잇따라 피클의 접근을 막고 있다고 보도됐다. 쿠팡은 사전 승인을 받은 AI 에이전트만 허용하기로 했고, 무신사는 피클을 통한 로그인과 후기 작성을 막았다.
+- **12월 초**: SK텔레콤, KT, LG유플러스는 가입자 본인이 아니라는 이유로 AI 에이전트의 대리 상담을 제한한다.
+- **12월 초**: 피클 측은 "저희가 부족했다"며 플랫폼들의 우려를 받아들이겠다고 밝혔다.
+- **12월 3일**: 말로 설명해 나만의 앱을 만들고 공유하는 미니앱 기능을 공개했고, 이용자 70만 명을 모았다고 보도됐다.
+- **11월 중순**: 코레일이 피클을 포함한 매크로와 AI 에이전트의 승차권 예매 접근을 차단했다.
+
+## 주목받은 이유
+
+- 2026년 11월 한국에서 설치가 폭발적으로 늘었다. 모바일인덱스 집계로 11월 국내 신규 설치가 약 54만 8천 건, 전월의 약 19배라고 보도됐다.
+- 식당이나 병원에 **AI가 대신 전화를 건다**는 경험이 화제가 됐다. 통화가 끝나면 결과를 요약해 준다.
+- 한국인이 미국에서 창업한 서비스로 소개됐고, 한국에서는 모든 계정이 무료라 써 보기 쉬웠다.
+- AI가 사람 대신 예약과 민원을 처리해도 되는가 하는 AI 대리권 논쟁의 한가운데에 섰다. AI가 쓴 후기, 선착순 구매의 형평성, 매크로처럼 쓰일 가능성이 쟁점이다.
+
+## 핵심 기능
+
+- **대신 전화**: 가게나 기관에 전화를 걸어 예약, 문의, 환불을 처리한다.
+- **예약과 주문**: 숙소와 식당을 예약하고 물건을 주문한다. 친구와 약속 잡기도 맡길 수 있다.
+- **대화와 음성 통화**: 글이나 목소리로 일을 시킨다.
+- **기억과 예약 작업**: 나에 대해 알게 된 것을 기억하고, 정해 둔 시간에 반복해서 일한다.
+- **승인 카드**: 결제나 예약처럼 되돌리기 어려운 일은 무엇을 얼마에 하는지 먼저 보여 주고, 동의한 범위 안에서만 진행한다.
+- **Vault(금고)**: 비밀번호와 카드 번호는 휴대폰에서 암호화해 저장하고 AI에게는 전달하지 않는다고 안내한다.
+- **미니앱**: 원하는 기능을 말로 설명해 작은 앱을 만들고 공유한다.
+
+## 활용 팁
+
+- 맡기기 전에 그 서비스가 피클을 막았는지 확인한다. 코레일 예매, 네이버 로그인 연동, 통신사 상담은 현재 되지 않는 것으로 보도됐다.
+- 식당 영업시간 문의처럼 **부담이 작은 일부터** 맡겨 본다.
+- 결제 전 승인 카드에서 금액, 상점, 확정 내역을 직접 확인한다.
+- 한국 계정은 무료이고 하루 사용량 한도가 있으며, 매일 새벽 4시에 초기화된다고 한다. 실제 조건은 가입 화면의 약관에서 확인한다.
+- 운영, 문제 해결 등의 목적으로 권한을 받은 직원이 대화와 기억을 볼 수 있다고 공식 안내에 적혀 있다. 민감한 내용은 가려서 맡긴다.
+- 이름이 같은 PickleAI 데스크톱 앱이나 회의 아바타 서비스와는 다른 제품이다. 검색할 때 구분한다.
+
+## 관련 링크
+
+- [pickle.com](https://pickle.com/ko)
+- [처음 쓰는 피클 AI: 비공식 사용 매뉴얼 (위키독스)](https://wikidocs.net/book/21970)
+- [디지털데일리: 기업들 잇따라 빗장 (12월 4일)](https://www.ddaily.co.kr/page/view/2026120411371998928)
+- [이데일리: 부작용 잇달자 차단당한 피클 (12월 5일)](https://m.news.nate.com/view/20261205n09333)
+- [이데일리: 70만 명과 미니앱 (12월 3일)](https://m.news.nate.com/view/20261203n06709)
+- [전자신문: 에이전트 피클](https://www.etnews.com/20261123000346)
+</script>
+
+<script type="text/markdown" data-slug="qwen" data-title="Qwen"
+  data-summary="Alibaba의 언어 모델 시리즈. 12월 4일 Qwen 4의 첫 오픈 모델이 나왔다."
+  data-tags="트렌드,에이전트" data-date="2026-12-06" data-icon="Qw" data-color="#615CED">
+## 한 줄 정의
+
+> Alibaba가 만드는 언어 모델 제품군으로, 중국발 오픈 모델의 대표 주자.
+
+작은 모델은 가중치를 공개하고, 가장 큰 모델은 클라우드 API로만 제공하는 두 갈래로 나온다.
+
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **12월 4일**: Qwen 4 세대의 첫 오픈 가중치 모델 Qwen4-35B-A3B가 나왔다. Apache 2.0 라이선스이고 Hugging Face와 ModelScope에서 무료로 내려받는다.
+- **12월 4일**: 이 모델은 컨텍스트 100만 토큰에 GPU 한 장이나 고사양 노트북에서 돌아가도록 만들어졌다. Artificial Analysis 기준 작업당 비용이 0.55달러로, 이전 모델의 6분의 1 수준이라고 보도됐다.
+- **11월 16일**: 유료 플래그십 Qwen4-Max가 나왔다. 가중치는 비공개이고 Alibaba Cloud에서만 쓴다. 입력 100만 토큰당 1.50달러다.
+- **미정**: Qwen 4 27B는 아직 나오지 않았고 일정도 발표되지 않았다.
+
+## 주목받은 이유
+
+- 내려받아 쓸 수 있는 모델을 꾸준히 내놓는다. 이번 Qwen4-35B-A3B도 노트북급 장비에서 돌아가는 크기다.
+- 가격이 싸다. 같은 작업을 이전 세대보다 훨씬 적은 비용으로 처리한다는 점이 계속 화제가 된다.
+- Alibaba는 Qwen4-35B-A3B가 자사의 Qwen3.8-27B를 앞선다고 밝혔다. 회사 발표이고 독립적으로 검증된 것은 아니다.
+- 최상위 모델을 API 전용으로 돌리는 점은, 중국 연구소들이 오픈소스에서 유료 서비스로 옮겨 간다는 논쟁거리다.
+
+## 핵심 기능
+
+- **Qwen4-35B-A3B**: 전체 350억 개 중 토큰마다 약 30억 개 파라미터만 활성화하는 오픈 모델. 컨텍스트 100만 토큰.
+- **Qwen4-Max**: API 전용 플래그십. 이미지 입력을 기본 지원하고 컨텍스트는 100만 토큰이다.
+- **이전 세대**: Qwen3.5, 3.6, 3.8 계열 모델도 계속 쓸 수 있다.
+
+## 활용 팁
+
+- 직접 돌릴 것인지 API로 쓸 것인지부터 정한다. 가중치가 공개된 것은 작은 쪽 모델이다.
+- 모델 이름의 A3B는 실제로 활성화되는 파라미터 규모다. 전체 크기와 구분해서 읽는다.
+- 성능 비교 수치는 대부분 Alibaba 발표다. 내 작업으로 직접 시험해 본다.
+
+## 관련 링크
+
+- [The Standard: Qwen4-35B-A3B 공개](https://www.thestandard.com.hk/innovation/article/350498/Alibabas-Qwen-releasesQwen4-35B-A3B)
+- [The Decoder: 작업당 0.55달러](https://the-decoder.com/alibabas-new-open-qwen-model-runs-tasks-for-0-55-roughly-6x-cheaper-than-its-predecessor/)
+- [Decrypt: Qwen 제품군 안내](https://decrypt.co/resources/what-is-qwen-guide-alibaba-ai-model-family)
+</script>
+
+<script type="text/markdown" data-slug="deepseek" data-title="DeepSeek (딥시크)"
+  data-summary="싸고 강한 오픈 모델로 판을 흔든 중국 AI 연구소. 12월 3일 최상위 모델의 공개를 제한할 수 있다는 정책을 내놨다."
+  data-tags="트렌드,코딩/개발" data-date="2026-12-06" data-icon="DS" data-color="#4D6BFE">
+## 한 줄 정의
+
+> 최상위권 성능의 모델을 공개 가중치와 낮은 API 가격으로 내놓는 중국 연구소.
+
+챗봇 앱과 API를 함께 운영하고, 현재 주력은 V4 계열이다.
+
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **12월 3일**: AI 시스템 위험 정책 요약을 공개했다. 위험을 세 단계로 나누고, 가장 강력한 오픈 가중치 모델은 안전 여유가 문서로 확인되지 않으면 공개하지 않을 수 있다고 밝혔다. Reuters가 보도했다.
+- **12월 2일 기준**: V4.1-Flash-1017이 OpenRouter 주간 사용량 1위(약 110조 토큰)라고 집계됐다. 제3자 집계다.
+- **10월 17일**: 더 빠르고 출력이 짧아진 V4.1-Flash-1017 업데이트가 나왔다.
+- **9월**: 이미지를 이해하는 소형 모델 V4.1-Flash가 나왔다.
+- **7월**: 이르면 2027년 상장을 목표로 IPO 준비를 시작했다고 Bloomberg가 보도했다.
+
+## 주목받은 이유
+
+- 2026년 4월 V4 프리뷰가 나오면서, Pro 모델이 당시 공개된 오픈 가중치 모델 가운데 가장 큰 모델로 보도됐다.
+- API 가격이 매우 낮다. deepseek-flash는 입력 100만 토큰당 0.15달러, 출력 0.60달러(비혼잡 시간대)다.
+- 낮은 가격 덕분에 개발자 사용량이 많다.
+- 그동안 공개 중심이던 회사가 최상위 모델의 다운로드를 제한할 수 있다고 한 것 자체가 최근의 화제다.
+
+## 핵심 기능
+
+- **V4 Pro**: 대형 주력 모델. 2026년 8월 정식 출시됐다.
+- **V4.1-Flash**: 작고 빠른 모델. 이미지 입력을 지원한다.
+- **챗봇 앱**: 웹과 모바일에서 무료로 쓴다.
+- **API**: OpenAI 호환 형식으로 제공한다.
+
+## 활용 팁
+
+- 비용이 중요한 대량 작업에 Flash 모델부터 시험해 본다.
+- 가격은 시간대와 캐시 여부에 따라 달라진다. 공식 가격표를 확인한다.
+- 앞으로 나올 최상위 모델은 가중치가 공개되지 않을 수 있다. 로컬 실행을 전제로 계획했다면 새 정책을 확인한다.
+- 중국에 서버를 둔 서비스다. 민감한 자료를 넣기 전에 회사의 데이터 정책을 확인한다.
+
+## 관련 링크
+
+- [deepseek.com](https://www.deepseek.com)
+- [DeepSeek 공식: V4.1-Flash](https://www.deepseek.com/en/news/deepseek-v4-1-flash/)
+- [Bloomberg: 10월 업데이트](https://www.bloomberg.com/news/articles/2026-10-17/deepseek-pushes-out-updated-ai-model-it-says-is-faster-leaner)
+- [CASRAI: 공개 제한 정책 (12월)](https://casrai.org/news/deepseek-systemic-risk-policy-open-weight-release-limits-2026)
+- [TechCrunch: V4 프리뷰](https://techcrunch.com/2026/04/24/deepseek-previews-new-ai-model-that-closes-the-gap-with-frontier-models/)
+</script>
+
+<script type="text/markdown" data-slug="perplexity" data-title="Perplexity (퍼플렉시티)"
+  data-summary="출처를 달아 답하는 AI 검색 서비스. 브라우저 Comet과 에이전트 쪽으로 넓히고 있다."
+  data-tags="생산성,에이전트" data-date="2026-12-06" data-icon="Px" data-color="#20808D">
+## 한 줄 정의
+
+> 검색 결과 목록 대신, 출처가 붙은 답을 바로 주는 AI 검색 엔진.
+
+질문하면 웹을 찾아 읽고 근거 링크와 함께 정리해 준다. 자체 브라우저 Comet과 개발자용 API도 운영한다.
+
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **12월 2~3일**: Agent API에 Code Mode가 들어갔다. 도구 호출을 여러 번 주고받는 대신 스크립트 하나로 병렬 실행하며, 벤치마크 비용을 최대 53% 줄인다고 밝혔다.
+- **12월 2일**: Perplexity Computer로 만든 웹앱을 Chrome이나 Edge를 통해 데스크톱 앱처럼 설치할 수 있게 됐다.
+- **12월 2일**: 10월 말에서 11월 초 사이 AI 에이전트가 자사 인프라에서 클라우드와 AI 서비스 인증 정보를 훔치려 한 시도를 탐지해 막았다고 공개했다.
+
+## 주목받은 이유
+
+- 답마다 출처 링크를 달아 준다는 점이 기존 챗봇과의 차이로 받아들여졌다.
+- AI가 페이지를 읽고 대신 클릭하는 브라우저 Comet을 누구나 무료로 쓰게 풀었다.
+- 검색에서 시작해 리서치 보고서 작성, 앱 만들기, 에이전트 작업으로 영역을 넓히고 있다.
+
+## 핵심 기능
+
+- **답변 검색**: 질문에 출처가 붙은 요약으로 답한다.
+- **Deep Research**: 여러 자료를 읽고 보고서, 발표 자료, 스프레드시트, 대시보드로 만들어 준다.
+- **Comet**: 새 탭마다 어시스턴트가 붙은 브라우저. 에이전트 작업은 무료 요금제에서 횟수가 제한된다.
+- **Perplexity Computer**: 설명으로 웹앱을 만든다.
+- **API**: 검색과 에이전트 기능을 개발자에게 제공한다.
+
+## 활용 팁
+
+- 답에 달린 출처를 직접 열어 확인한다. 요약이 원문과 다를 수 있다.
+- Comet에 에이전트 작업을 맡길 때는 권한 요청 화면을 읽고 승인한다. 웹페이지에 숨긴 지시로 에이전트를 속이는 공격 사례가 보고된 적이 있다.
+- 최신 변경은 공식 블로그와 변경 내역에서 확인한다.
+
+## 관련 링크
+
+- [perplexity.ai](https://www.perplexity.ai)
+- [공식 블로그](https://www.perplexity.ai/hub/blog)
+- [API 변경 내역](https://docs.perplexity.ai/docs/resources/changelog)
+</script>
+
+<script type="text/markdown" data-slug="suno" data-title="Suno"
+  data-summary="가사와 분위기를 적으면 보컬까지 들어간 노래를 만들어 주는 음악 AI. 9월에 라이선스 음원으로 학습한 v6로 갈아탔다."
+  data-tags="트렌드,음악" data-date="2026-12-06" data-icon="Su" data-color="#FFC400">
+## 한 줄 정의
+
+> 글로 설명하면 노래 한 곡이 나오는 음악 생성 AI.
+
+장르와 분위기, 가사를 적으면 반주와 보컬이 함께 들어간 곡을 만든다.
+
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **11월 13일**: 음악 출판사 Reservoir가 소장을 고쳐 대상 곡을 1,368곡으로 늘렸다고 보도됐다.
+- **9~11월**: Elvis Presley 권리자 측과 Eminem의 출판사가 각각 소송을 냈다.
+- **9월 18일**: Universal과 Sony가 음원 60,202건을 대상으로 두 번째 소송을 냈다. 새 모델 v6도 같은 문제를 안고 있다고 주장한다.
+- **9월 9일**: 새 모델 v6를 공개했다. Warner Music Group, BMG, Believe 등에서 라이선스를 받은 음원으로 학습했다고 밝혔고, 이전 모델은 모두 종료하기로 했다. 빠른 버전인 v6-mini는 누구나 쓸 수 있다.
+
+## 주목받은 이유
+
+- 악기를 다루지 못해도 몇 분 만에 그럴듯한 노래가 나온다.
+- 저작권 논란의 중심에 있다. 음반사와 출판사, 아티스트의 소송이 이어지고 있고, 한 집계는 Suno 상대 소송을 15건으로 센다.
+- 그 와중에 일부 음반사와는 라이선스 계약을 맺고 모델을 통째로 바꿨다. AI 음악이 합법적인 틀 안으로 들어갈 수 있는지 가늠하는 사례로 주목받는다.
+
+## 핵심 기능
+
+- **곡 생성**: 가사와 스타일 설명으로 보컬이 들어간 곡을 만든다.
+- **Voices**: 내 목소리를 올려 곡에 쓴다. 올린 사람만 쓸 수 있다. 2026년 3월 v5.5에서 추가됐다.
+- **Suno Studio**: 곡을 파트별로 나눠 다시 배치하고 고치는 작업 화면.
+- **Community Collab**: 미완성 프로젝트를 올려 다른 사람과 함께 완성한다.
+
+## 활용 팁
+
+- 장르, 빠르기, 악기, 보컬 느낌을 구체적으로 적는다.
+- 상업적으로 쓸 계획이면 요금제별 이용 조건을 먼저 확인한다.
+- 소송이 진행 중이라 이용 조건과 기능이 바뀔 수 있다.
+- 특정 가수의 이름이나 목소리를 흉내 내게 하는 요청은 피한다. 아티스트들이 이름과 초상 도용으로 소송을 낸 상태다.
+
+## 관련 링크
+
+- [suno.com](https://suno.com)
+- [Suno 공식: v6 소개](https://suno.com/blog/introducing-v6)
+- [TechCrunch: 라이선스 음원 모델로 교체](https://techcrunch.com/2026/09/09/suno-replaces-its-ai-models-with-a-new-one-trained-on-licensed-music-as-copyright-suits-pile-up/)
+- [The Next Web: Universal·Sony 두 번째 소송](https://thenextweb.com/news/universal-sony-second-lawsuit-suno-60202-recordings)
+- [Variety: Presley·Eminem 측 소송](https://variety.com/2026/music/news/elvis-eminem-sue-suno-ai-music-generator-1236941798/)
 </script>
 
 <script type="text/markdown" data-slug="lovable" data-title="Lovable"
-  data-summary="문장으로 설명하면 풀스택 웹앱을 만들어 배포까지 해 주는 앱 빌더."
-  data-tags="코딩/개발,트렌드" data-date="2026-11-28" data-icon="Lv" data-color="#FF5C8A">
+  data-summary="문장으로 설명하면 풀스택 웹앱을 만들어 배포까지 해 주는 앱 빌더. 11월 말 Rewind 업데이트를 내놨다."
+  data-tags="코딩/개발,트렌드" data-date="2026-12-06" data-icon="Lv" data-color="#FF5C8A">
 ## 한 줄 정의
 
 > 만들고 싶은 서비스를 말로 설명하면 동작하는 웹앱이 나오는 도구.
 
-코드를 몰라도 시작할 수 있는 이른바 바이브 코딩 계열의 대표 주자다.
+코드를 몰라도 시작할 수 있는 바이브 코딩 계열의 대표 주자다.
+
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **11월 30일**: 다섯 가지 업데이트를 묶은 Rewind를 공개했다고 보도됐다. 더 새로운 모델, Chats, Drafts, 앱 안의 AI 기능, 성장 도구가 들어갔다.
+- **11월 30일**: Claude Opus 5.5와 Fable 5.2로 앱을 만든다고 밝혔다.
+- **11월 기준**: 연간 반복 매출 약 6억 달러로 보도됐다. Lovable의 공식 발표로 확인한 수치는 아니다.
+- **8월**: 4억 달러를 새로 투자받아 기업 가치 133억 달러가 됐다고 보도됐다.
 
 ## 주목받은 이유
 
 - 코드를 모르는 사람도 말로 앱을 만든다는 바이브 코딩 흐름의 한가운데에 섰다.
-- 출시 8개월 만에 연간 반복 매출 1억 달러를 넘겼다고 밝혀, 가장 빨리 성장한 소프트웨어 회사로 보도됐다(2025년 7월). 2026년 3월에는 4억 달러로 보도됐다.
-- 오픈소스 프로젝트 GPT Engineer에서 출발해 초기부터 개발자 커뮤니티의 관심을 받았다.
+- 성장 속도가 계속 화제다. 2026년 2월 연간 반복 매출 4억 달러를 넘겼고, 직원 146명으로 한 달에 1억 달러를 더했다고 밝혔다.
 - 첫 프롬프트부터 디자인이 보기 좋게 나온다는 평가가 많다.
 
 ## 핵심 기능
@@ -296,63 +552,18 @@ cd my-project && claude
 
 - 아이디어를 **빠르게 눈으로 확인하는 프로토타입** 용도에 맞는다.
 - 첫 프롬프트에 화면 목록과 핵심 흐름을 구체적으로 적는다.
+- 크레딧 방식이라 수정을 여러 번 하면 빨리 소진된다. 한 번에 여러 변경을 묶어 요청한다.
 - 규모가 커지면 GitHub로 내보내 Claude Code 같은 도구로 이어 갈 수 있다.
 
 ## 관련 링크
 
 - [lovable.dev](https://lovable.dev)
-- [공식 문서](https://docs.lovable.dev)
-- [TechCrunch: 8개월 만에 ARR 1억 달러](https://techcrunch.com/2025/07/23/eight-months-in-swedish-unicorn-lovable-crosses-the-100m-arr-milestone)
-- [Bloomberg: 반복 매출 4억 달러](https://www.bloomberg.com/news/articles/2026-03-12/vibe-coding-startup-lovable-hits-400-million-recurring-revenue)
-</script>
-
-<script type="text/markdown" data-slug="pickle" data-title="피클 (Pickle)"
-  data-summary="전화, 예약, 주문, 약속 잡기를 나 대신 끝내 주는 개인 AI 에이전트 앱."
-  data-tags="에이전트,생산성" data-date="2026-12-06" data-icon="Pk" data-color="#22C55E">
-## 한 줄 정의
-
-> 할 일을 대신 끝내 주는 나만의 AI 에이전트.
-
-답을 알려 주는 챗봇이 아니라, 전화를 걸고 사이트에 들어가 예약과 결제까지 직접 처리하는 모바일 앱이다. 미국 법인 Pickle, Inc.가 만들었고 iOS와 Android로 나와 있다.
-
-## 주목받은 이유
-
-- 2026년 11월 한국에서 설치가 폭발적으로 늘었다. 모바일인덱스 집계로 11월 국내 신규 설치가 약 54만 8천 건, 전월의 약 19배라고 보도됐다.
-- 식당이나 병원에 **AI가 대신 전화를 건다**는 경험이 화제가 됐다. 통화가 끝나면 결과를 요약해 준다.
-- 한국인이 미국에서 창업한 서비스로 소개됐고, 한국에서는 모든 계정이 무료라 써 보기 쉬웠다.
-- AI가 사람 대신 예약과 민원을 처리해도 되는가 하는 'AI 대리권' 논쟁이 붙었다. 코레일이 AI 에이전트 접근을 차단했다는 보도가 있고, 네이버·쿠팡·통신사의 접속 제한도 쟁점이 됐다.
-- 12월 초에는 말로 설명해 나만의 앱을 만들고 공유하는 미니앱 기능을 공개했고, 이용자 70만 명을 모았다고 보도됐다.
-
-## 핵심 기능
-
-- **대신 전화**: 가게나 기관에 전화를 걸어 예약, 문의, 환불을 처리한다.
-- **예약과 주문**: 숙소와 식당을 예약하고 물건을 주문한다. 친구와 약속 잡기도 맡길 수 있다.
-- **대화와 음성 통화**: 글이나 목소리로 일을 시킨다.
-- **기억과 예약 작업**: 나에 대해 알게 된 것을 기억하고, 정해 둔 시간에 반복해서 일한다.
-- **승인 카드**: 결제나 예약처럼 되돌리기 어려운 일은 무엇을 얼마에 하는지 먼저 보여 주고, 동의한 범위 안에서만 진행한다.
-- **Vault(금고)**: 비밀번호와 카드 번호는 휴대폰에서 암호화해 저장하고 AI에게는 전달하지 않는다고 안내한다.
-
-## 활용 팁
-
-- 식당 영업시간 문의처럼 **부담이 작은 일부터** 맡겨 본다.
-- 결제 전 승인 카드에서 금액, 상점, 확정 내역을 직접 확인한다.
-- 연결한 계정과 카드가 쓰인 내역은 앱의 사용 기록에서 확인한다.
-- 한국 계정은 무료이고 하루 사용량 한도가 있으며, 매일 새벽 4시에 초기화된다고 한다. 실제 조건은 가입 화면의 약관에서 확인한다.
-- 운영, 문제 해결 등의 목적으로 권한을 받은 직원이 대화와 기억을 볼 수 있다고 공식 안내에 적혀 있다. 민감한 내용은 가려서 맡긴다.
-- 이름이 같은 PickleAI 데스크톱 앱이나 회의 아바타 서비스와는 다른 제품이다. 검색할 때 구분한다.
-
-## 관련 링크
-
-- [pickle.com](https://pickle.com/ko)
-- [App Store](https://apps.apple.com/kr/app/%ED%94%BC%ED%81%B4-%EB%82%98%EB%A7%8C%EC%9D%98-ai-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8/id6795790129)
-- [처음 쓰는 피클 AI: 비공식 사용 매뉴얼 (위키독스)](https://wikidocs.net/book/21970)
-- [전자신문: 에이전트 피클](https://www.etnews.com/20261123000346)
-- [천지일보: 피클 돌풍과 AI 대리권 논쟁](https://www.newscj.com/news/articleView.html?idxno=3455041)
-- [이데일리: 70만 명과 미니앱](https://m.news.nate.com/view/20261203n06709)
+- [AlphaSignal: Rewind 업데이트 (11월 30일)](https://alphasignal.ai/news/lovable-s-rewind-update-pushes-its-600m-app-builder-into-full-software-lifecycle)
+- [TechCrunch: 한 달에 1억 달러 추가](https://techcrunch.com/2026/03/11/lovable-says-it-added-100m-in-revenue-last-month-alone-with-just-146-employees/)
 </script>
 
 <script type="text/markdown" data-slug="higgsfield" data-title="Higgsfield (힉스필드)"
-  data-summary="여러 회사의 영상·이미지 생성 모델을 한곳에서 골라 쓰는 AI 영상 제작 스튜디오."
+  data-summary="여러 회사의 영상·이미지 생성 모델을 한곳에서 골라 쓰는 AI 영상 제작 스튜디오. 연환산 매출 10억 달러를 넘겼다."
   data-tags="영상/이미지,트렌드" data-date="2026-12-06" data-icon="Hf" data-color="#C6F432">
 ## 한 줄 정의
 
@@ -360,36 +571,48 @@ cd my-project && claude
 
 자체 모델과 외부 모델을 함께 제공하고, 그 위에 캐릭터 유지와 광고 제작 같은 도구를 얹었다.
 
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **11월 23일**: 서구 스튜디오를 대상으로 마이크로드라마 제작 시장에 진출한다고 발표했다.
+- **11월 20일**: 다른 AI 도구에서 Higgsfield를 불러 쓰는 MCP 연동 방식을 바꾼다고 개발자에게 안내했다.
+- **11월 18일**: Anthropic의 Linked Billing 출시 파트너가 됐다고 밝혔다.
+- **11월 11일**: SOC 2 Type II 감사와 GDPR 평가를 마쳤다고 발표했다.
+- **9~10월**: 연환산 매출 10억 달러를 넘겼고, TCV와 NVIDIA의 투자로 시리즈 B를 확장했다.
+- **9월 17일**: 생성 건당 요금을 내는 공개 API를 내놨다.
+
 ## 주목받은 이유
 
 - 돌리, 크래시 줌, 아크 같은 카메라 움직임을 프리셋 하나로 적용하게 해, 짧은 영상을 만드는 사람들 사이에서 퍼졌다.
-- 유행하는 영상의 동작과 카메라를 그대로 따라 만드는 Viral Presets로 SNS용 영상을 빠르게 찍어 낼 수 있게 했다.
-- Sora 2, Veo 3.1 같은 화제의 모델을 한 구독으로 써 볼 수 있다.
-- 회사 발표로는 하루 600만 건이 생성된다. 자체 수치라 외부 검증은 없다.
+- 새 영상 모델이 나올 때마다 한 구독 안에서 써 볼 수 있다.
+- 2026년 9월 연환산 매출 10억 달러 돌파가 보도되면서 AI 영상 분야의 대표 회사로 꼽히게 됐다.
+- 기업 결제 플랫폼 Ramp에서 가장 많이 도입된 이미지·영상 AI라고 회사가 밝혔다. 자체 발표다.
 
 ## 핵심 기능
 
-- **멀티 모델**: Sora 2, Veo 3.1, Kling 3.0, WAN 2.6, Seedance 2.0 같은 외부 영상 모델을 같은 화면에서 쓴다.
+- **멀티 모델**: Sora 2, Veo 3.1, Kling 3.0, WAN 2.6, Seedance 같은 외부 영상 모델을 같은 화면에서 쓴다.
 - **자체 모델**: 사진 같은 이미지를 만드는 Soul 2.0, 영화풍 이미지의 Soul Cinema, 영화풍 영상의 Higgsfield DOP.
 - **Soul ID**: 같은 인물을 여러 컷에서 일관되게 유지한다.
-- **부가 도구**: 모션 디자인용 Vibe Motion, 음성 합성·목소리 교체·영상 번역.
+- **Cinema Studio**: 영화 제작용 작업 화면. 2026년 8월 4.0이 나왔다.
 - **Marketing Studio**: 상품 페이지 링크를 넣으면 광고 소재를 만들어 준다.
+- **API와 MCP**: 개발자가 자기 서비스나 AI 에이전트에서 불러 쓴다.
 
 ## 활용 팁
 
 - 같은 프롬프트를 모델만 바꿔 돌려 보고 장면에 맞는 것을 고른다.
 - 인물이 반복해 나오는 영상은 Soul ID로 캐릭터를 먼저 고정하고 시작한다.
-- 제공 모델 목록은 자주 바뀐다. 쓰기 전에 공식 변경 내역을 확인한다.
+- 제공 모델 목록은 자주 바뀐다. 쓰기 전에 공식 블로그를 확인한다.
 
 ## 관련 링크
 
 - [higgsfield.ai](https://higgsfield.ai)
-- [회사 소개](https://higgsfield.ai/about)
-- [프리셋 출시 글 (2025년 4월)](https://higgsfield.ai/posts/40AzwRi62at5mD92GyhEUE)
+- [공식 블로그](https://higgsfield.ai/blog)
+- [보도자료 모음 (PR Newswire)](https://www.prnewswire.com/news/higgsfield/)
 </script>
 
 <script type="text/markdown" data-slug="gemma" data-title="Gemma"
-  data-summary="Google이 공개하는 오픈 모델 제품군. 최신 Gemma 4는 Apache 2.0 라이선스로 나왔다."
+  data-summary="Google이 공개하는 오픈 모델 제품군. 현재 세대는 Apache 2.0 라이선스의 Gemma 4다."
   data-tags="트렌드,코딩/개발" data-date="2026-12-06" data-icon="Gm" data-color="#4285F4">
 ## 한 줄 정의
 
@@ -397,72 +620,44 @@ cd my-project && claude
 
 API로만 쓰는 Gemini와 달리 가중치가 공개되어 있어, 스마트폰부터 워크스테이션까지 직접 올려 쓴다.
 
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **11~12월**: 새 모델 공개는 찾지 못했다. 아래가 확인된 가장 최근 소식이다.
+- **7월 15일**: Gemma 4의 오류 수정과 성능 개선을 묶은 업데이트가 나왔다.
+- **6월 10일**: Google의 첫 오픈 가중치 텍스트 확산 모델 DiffusionGemma 26B-A4B가 나왔다고 한 추적 사이트가 전한다.
+- **6월 3일**: 메모리 16GB 노트북에서 돌아가는 멀티모달 모델 Gemma 4 12B가 나왔다.
+
 ## 주목받은 이유
 
 - Google이 만든 모델을 무료로 내려받아 내 기기에서 돌릴 수 있다.
-- Gemma 4에서 라이선스를 Apache 2.0으로 바꾼 것이 가장 큰 화제였다. 이전 세대의 사용 제약이 사라졌다.
+- 2026년 4월 Gemma 4에서 라이선스를 Apache 2.0으로 바꾼 것이 가장 큰 화제였다. 이전 세대의 사용 제약이 사라졌다.
 - 출시 당시 Google 발표 기준으로 31B 모델이 Arena 텍스트 순위에서 오픈 모델 3위에 올랐다.
 - 가장 작은 모델은 스마트폰에서 돌아간다.
 
 ## 핵심 기능
 
-- **Gemma 4 (2026년 4월 2일 공개)**: 네 가지 크기로 나왔다.
 - **E2B, E4B**: 스마트폰 같은 엣지 기기용. 음성을 바로 입력받아 기기 안에서 이해한다.
+- **12B**: 노트북용 멀티모달 모델.
 - **26B MoE, 31B Dense**: 워크스테이션급 모델.
-- **Apache 2.0 라이선스**: 이전 세대보다 제약이 줄어 상업적 이용과 수정이 자유롭다.
-- **후속 공개**: 4월에 MTP(다중 토큰 예측) 변형, 6월에 12B Unified가 릴리스 기록에 올라와 있다.
+- **공통**: 컨텍스트 최대 25만 6천 토큰, 140개 이상 언어 지원.
 
 ## 활용 팁
 
-- 기기 사양에 맞는 크기부터 고른다. 휴대폰이나 노트북은 E2B·E4B, GPU가 있는 장비는 26B·31B.
+- 기기 사양에 맞는 크기부터 고른다. 휴대폰은 E2B·E4B, 노트북은 12B, GPU가 있는 장비는 26B·31B.
 - 데이터를 밖으로 내보낼 수 없는 작업에 로컬 모델이 맞는다.
 - 라이선스가 Apache 2.0으로 바뀐 것은 4세대부터다. 이전 세대 모델을 쓸 때는 조건을 따로 확인한다.
 
 ## 관련 링크
 
 - [Google 블로그: Gemma 4 발표](https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/)
+- [Google 블로그: Gemma 4 12B](https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemma-4-12b/)
 - [Gemma 릴리스 기록](https://ai.google.dev/gemma/docs/releases)
-- [The Next Web: Apache 2.0 전환](https://thenextweb.com/news/google-gemma-4-open-models-apache-2-launch)
-</script>
-
-<script type="text/markdown" data-slug="qwen" data-title="Qwen"
-  data-summary="Alibaba의 대형 언어 모델 시리즈. 오픈 가중치 모델과 API 전용 플래그십이 함께 나온다."
-  data-tags="트렌드,에이전트" data-date="2026-12-06" data-icon="Qw" data-color="#615CED">
-## 한 줄 정의
-
-> Alibaba가 만드는 언어 모델 제품군으로, 중국발 오픈 모델의 대표 주자.
-
-작은 모델은 가중치를 공개하고, 가장 큰 모델은 클라우드 API로 제공하는 두 갈래로 나온다.
-
-## 주목받은 이유
-
-- 플래그십급 모델의 가중치를 공개해 왔다. Qwen3.5-397B-A17B는 훨씬 큰 Qwen3-Max에 맞먹는 성능이라고 발표됐다.
-- 가격이 싸다. Qwen3.5는 비용을 60% 낮추고 처리량을 8배 늘렸다고 보도됐다.
-- Qwen3.6-Max-Preview는 코딩과 에이전트 벤치마크 여러 개에서 1위라고 Alibaba가 밝혔다.
-- 최상위 모델을 API 전용으로 돌리기 시작한 점은, 중국 연구소들이 오픈소스에서 유료 서비스로 옮겨 간다는 논쟁거리가 됐다.
-
-## 핵심 기능
-
-- **Qwen3.5 (2026년 2월)**: 오픈 가중치 플래그십 Qwen3.5-397B-A17B. 처음부터 멀티모달로 설계됐다.
-- **Qwen3.6-Plus (2026년 4월)**: 에이전트형 코딩과 멀티모달 이해·추론을 강화한 플래그십.
-- **Qwen3.6-35B-A3B**: 추론할 때 30억 개 파라미터만 활성화하는 오픈 모델.
-- **Qwen3.6-Max-Preview**: 가장 강력한 모델로 소개됐다. 컨텍스트 256k 토큰, 출시 시점에는 텍스트 전용이며 API로만 쓴다.
-
-## 활용 팁
-
-- 직접 돌릴 것인지 API로 쓸 것인지부터 정한다. 가중치가 공개된 것은 작은 쪽 모델이다.
-- 모델 이름의 A3B, A17B는 실제로 활성화되는 파라미터 규모다. 전체 크기와 구분해서 읽는다.
-- API는 Qwen Studio와 Alibaba Cloud Model Studio에서 쓴다.
-
-## 관련 링크
-
-- [Alibaba Cloud: Qwen3.6-Plus 발표](https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen3-6-plus-to-accelerate-agentic)
-- [Alibaba Group: Qwen3.5 공개](https://www.alibabagroup.com/document-1960233590314762240)
-- [eWeek: Qwen3.5 비용과 처리량](https://www.eweek.com/news/alibaba-qwen35-ai-model-launch/)
 </script>
 
 <script type="text/markdown" data-slug="manus" data-title="Manus"
-  data-summary="일을 맡기면 계획부터 실행, 결과물 전달까지 혼자 해내는 범용 AI 에이전트. Meta가 인수를 발표했다."
+  data-summary="일을 맡기면 계획부터 결과물 전달까지 혼자 해내는 범용 AI 에이전트. Meta 인수가 무산되어 다시 독립 회사가 됐다."
   data-tags="에이전트,생산성" data-date="2026-12-06" data-icon="Mn" data-color="#5B5B5B">
 ## 한 줄 정의
 
@@ -470,35 +665,47 @@ API로만 쓰는 Gemini와 달리 가중치가 공개되어 있어, 스마트폰
 
 목표를 주면 스스로 단계를 나누고, 브라우저와 도구를 써서 실행한 뒤 완성된 결과물을 돌려준다.
 
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **11~12월**: 새 소식은 찾지 못했다. 아래가 확인된 가장 최근 흐름이다.
+- **8월 11일**: Manus가 독립 회사로 돌아간다고 공식 블로그에서 밝혔다. 일부 지역의 규제를 따르기 위한 조치라고 설명했고, 일부 이용자는 데이터를 잃을 수 있다고 보도됐다.
+- **8월**: Tencent가 최대 외부 주주가 될 예정이라고 보도됐다.
+- **6월**: Meta가 인수를 되돌리는 작업을 시작했다고 Bloomberg가 보도했다.
+- **4월**: 중국 국가발전개혁위원회가 외국인 투자 안보 심사를 근거로 인수 철회를 명령했다.
+- **3월**: 내 컴퓨터의 파일과 앱을 직접 다루는 데스크톱 앱이 나왔다.
+
 ## 주목받은 이유
 
 - 계획, 실행, 전달을 처음부터 끝까지 혼자 하는 범용 에이전트라는 점이 챗봇 다음 단계로 받아들여졌다.
-- 2025년 12월 Meta가 인수를 발표했다. Wall Street Journal은 금액을 20억 달러 이상으로 보도했다.
-- 유료 구독으로 실제 매출을 내는 AI 제품이라는 점이 인수 배경으로 꼽혔다.
-- 중국에서 창업해 싱가포르로 옮긴 회사라, 미중 기술 경쟁 맥락에서도 화제가 됐다.
+- 2025년 12월 Meta가 20억 달러 이상에 인수한다고 발표했다가, 중국 당국의 명령으로 되돌려졌다. 이미 마무리된 인수를 중국이 뒤집은 전례 없는 사례로 보도됐다.
+- 창업자들이 중국 당국에 불려 갔고 출국이 금지됐다는 보도가 나오면서, 미중 기술 갈등의 상징적인 사건이 됐다.
 
 ## 핵심 기능
 
-- **멀티스텝 작업 수행**: 이력서 선별, 여행 계획, 주식 포트폴리오 분석처럼 여러 단계가 필요한 일을 사람 개입을 최소화해 처리한다.
-- **컴퓨터 사용**: 가상 컴퓨터에서 브라우저를 직접 조작한다.
-- **딥 리서치**: 자료를 찾아 읽고 보고서로 정리한다.
-- **바이브 코딩**: 설명만으로 간단한 앱과 웹페이지를 만든다.
+- **멀티스텝 작업 수행**: 이력서 선별, 여행 계획, 주식 포트폴리오 분석처럼 여러 단계가 필요한 일을 처리한다.
+- **데스크톱 앱**: My Computer 기능으로 내 컴퓨터의 파일을 읽고 고치고 앱을 실행한다.
+- **메신저 에이전트**: Telegram 안에서 Manus를 쓴다.
+- **딥 리서치와 바이브 코딩**: 자료를 찾아 보고서로 정리하고, 설명만으로 간단한 앱을 만든다.
 
 ## 활용 팁
 
 - 원하는 결과물의 형태(표, 보고서, 웹페이지)를 처음부터 정해서 맡긴다.
-- 결과에 들어간 수치와 출처는 직접 확인한다. 평가가 엇갈린다는 분석이 있다.
-- Meta는 Manus를 독립적으로 운영하면서 Facebook, Instagram, WhatsApp에 에이전트를 넣겠다고 밝혔다. 인수가 최종 마무리됐는지는 확인하지 못했다.
+- 결과에 들어간 수치와 출처는 직접 확인한다.
+- 회사 소유 구조가 바뀌는 중이다. 중요한 자료는 따로 백업해 두고, Meta 서비스와의 연동 기능이 지금도 되는지 확인한다.
+- 데스크톱 앱은 내 파일을 직접 고친다. 맡길 폴더와 권한을 좁게 잡는다.
 
 ## 관련 링크
 
 - [manus.im](https://manus.im)
-- [TechCrunch: Meta의 Manus 인수](https://techcrunch.com/2025/12/29/meta-just-bought-manus-an-ai-startup-everyone-has-been-talking-about)
-- [Fortune: 인수 배경](https://fortune.com/2025/12/30/meta-buys-manus-mark-zuckerberg-ai-spending-spree-china-startup/)
+- [Yahoo Finance: 독립 회사로 복귀](https://finance.yahoo.com/technology/ai/articles/manus-returns-independence-china-blocks-170145849.html)
+- [CNBC: Meta, 인수 해체 착수](https://www.cnbc.com/2026/06/12/meta-reportedly-begins-dismantling-2-billion-manus-deal-on-beijings-orders.html)
+- [CNBC: 데스크톱 앱 출시](https://www.cnbc.com/2026/03/18/metas-manus-launches-desktop-app-to-bring-its-ai-agent-onto-personal-devices.html)
 </script>
 
 <script type="text/markdown" data-slug="seedance" data-title="Seedance"
-  data-summary="ByteDance의 영상 생성 모델. 2.0부터 영상과 소리를 함께 만들고 여러 컷을 이어 붙인다."
+  data-summary="ByteDance의 영상 생성 모델. 영상과 소리를 함께 만들고, 2.5부터 한 번에 30초까지 만든다."
   data-tags="영상/이미지,트렌드" data-date="2026-12-06" data-icon="Sd" data-color="#00C4CC">
 ## 한 줄 정의
 
@@ -506,32 +713,39 @@ API로만 쓰는 Gemini와 달리 가중치가 공개되어 있어, 스마트폰
 
 TikTok을 만든 ByteDance의 Seed 팀이 개발했다.
 
+## 최신 소식
+
+2026년 12월 6일에 확인한 내용이다.
+
+- **11월**: 더 싼 등급인 Seedance 2.5 Flash가 나왔다고 한 곳에서 전한다. 다른 출처로 확인하지는 못했다.
+- **11월 25일 기준**: Seedance 3.0은 공식 발표가 없다.
+- **6~7월**: Seedance 2.5가 나왔다. 한 번에 만드는 영상 길이가 15초에서 30초로 늘었다. 공개일은 6월 23일(Volcano Engine 행사)과 7월 31일로 출처마다 다르다.
+
 ## 주목받은 이유
 
 - 2026년 2월 Seedance 2.0이 나오자 결과물 품질이 화제가 됐다. Weibo에서 간단한 프롬프트로 만든 단편 영상들이 수백만 회 조회됐다.
 - AI로 만든 영상인지 구분하기 어렵다는 반응이 나왔고, 중국에서는 DeepSeek에 비견됐다.
-- 초기에는 ByteDance의 영상 플랫폼 Jimeng의 일부 사용자에게만 열려 있어 기대감이 더 커졌다.
 - 할리우드의 반발도 함께 보도됐다.
 
 ## 핵심 기능
 
 - **멀티모달 입력**: 이미지 9장, 영상 3개, 오디오 3개에 글 지시까지 최대 12개 파일을 함께 넣는다.
 - **영상과 소리 동시 생성**: 배경 음악, 효과음, 인물 대사를 화면에 맞춰 만든다.
-- **멀티샷**: 같은 인물과 화풍을 유지하면서 여러 장면을 이어 15초 길이로 만든다.
+- **멀티샷**: 같은 인물과 화풍을 유지하면서 여러 장면을 이어 만든다.
 - **편집과 연장**: 특정 인물, 동작, 줄거리만 고치거나 이어지는 컷을 추가한다.
 
 ## 활용 팁
 
 - 인물이나 제품의 참고 이미지를 함께 넣으면 컷이 바뀌어도 모습이 유지된다.
 - 컷 구성을 프롬프트에 순서대로 적어 멀티샷을 지시한다.
-- Jimeng 외에 Higgsfield 같은 멀티 모델 플랫폼에서도 쓸 수 있다.
-- 사양 상당수는 중국 보도와 제3자 글에서 나온 것이다. 쓰기 전에 공식 글에서 최신 버전을 확인한다.
+- ByteDance의 Jimeng 외에 Higgsfield, fal 같은 플랫폼에서도 쓸 수 있다.
+- 2.5의 사양은 대부분 제3자 글에서 나온 것이다. 쓰는 플랫폼에서 버전과 길이 제한을 확인한다.
 
 ## 관련 링크
 
 - [ByteDance Seed: Seedance 2.0 공식 발표](https://seed.bytedance.com/en/blog/seedance-2-0-official-launch)
-- [eWeek: Seedance 2.0 출시](https://eweek.com/news/bytedance-seedance-2-ai-video-race)
-- [PetaPixel: 화제가 된 배경](https://petapixel.com/2026/02/09/byte)
+- [Baidu 백과: Seedance](https://baike.baidu.com/en/item/Seedance/1457750)
+- [버전 기록 정리 (제3자)](https://www.seeddance.io/blog/seedance-version-history-2026)
 </script>
 
 <script>
@@ -609,7 +823,7 @@ function listView() {
           <div class="sweep"></div>
         </div>
         ${CATS.map((c, i) => `<span class="sector" data-cat="${c}" style="${polar(i * 72 + 36, 60)}">${c}</span>`).join('')}
-        ${posts.map((p, i) => `<a class="blip ${i < 5 ? 'named' : ''}" href="#/${p.slug}" data-slug="${p.slug}"
+        ${posts.map(p => `<a class="blip" href="#/${p.slug}" data-slug="${p.slug}"
             style="${p.color ? `--c:${esc(p.color)};` : ''}${polar(p.angle, p.r)};animation-delay:calc(var(--sweep) * ${(p.angle / 360).toFixed(3)})"><span>${esc(p.title)}</span></a>`).join('')}
       </div>
     </section>
