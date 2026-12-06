@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-Rader</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15.5' fill='%230c1524'/%3E%3Cpath d='M16 16V.5A15.5 15.5 0 0 1 29.4 8.25Z' fill='%234f78ff'/%3E%3Cg fill='none' stroke='%2386a6ff' stroke-opacity='.55'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Ccircle cx='16' cy='16' r='4.5'/%3E%3C/g%3E%3Ccircle cx='21.5' cy='21' r='3.2' fill='%23f2a100'/%3E%3C/svg%3E">
+<meta name="description" content="쏟아지는 AI 소식에서 쓸 만한 툴과 주제만 포착해 정리하는 개인 아카이브">
+<script>
+  // 깜빡임 방지: 그리기 전에 테마 결정
+  document.documentElement.dataset.theme = localStorage.theme ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #edf1f2;        /* 해도(海圖) 종이 */
+    --surface: #ffffff;
+    --ink: #12203a;
+    --muted: #586780;
+    --line: #cfd8de;
+    --accent: #1b4dff;    /* 스윕 */
+    --blip: #f2a100;      /* 포착 신호 */
+    --code-bg: #e4eaee;
+    --sweep: 7s;
+    --r-s: 6px;   /* 타일, 코드 */
+    --r-m: 12px;  /* 카드 */
+  }
+  [data-theme="dark"] {
+    --bg: #0c1524;
+    --surface: #142033;
+    --ink: #e6ecf5;
+    --muted: #94a3bb;
+    --line: #26354d;
+    --accent: #86a6ff;
+    --blip: #ffb82e;
+    --code-bg: #0a111d;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 17px/1.75 "IBM Plex Sans KR", system-ui, sans-serif;
+    word-break: keep-all;
+    transition: background-color .3s, color .3s;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* ── 상단 바 ── */
+  .top {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .top .wrap { display: flex; align-items: center; gap: 1rem; height: 4rem; }
+  .logo { font-weight: 700; font-size: 1.15rem; letter-spacing: -.02em; text-decoration: none; margin-right: auto; white-space: nowrap; }
+  .logo i { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: var(--blip); margin-right: .45em; }
+  .search {
+    width: 22rem; min-width: 0; height: 2.5rem; padding: 0 1rem;
+    font: inherit; font-size: .95rem; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  }
+  .search::placeholder { color: var(--muted); }
+  .theme {
+    width: 2.5rem; height: 2.5rem; flex: none; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 50%;
+    color: var(--ink); display: grid; place-items: center;
+  }
+  .theme svg { width: 1.1rem; height: 1.1rem; transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
+  [data-theme="dark"] .theme svg { transform: rotate(180deg); }
+
+  /* ── 히어로 + 레이더 ── */
+  .hero { display: grid; grid-template-columns: 1fr minmax(0, 26rem); gap: 5rem; align-items: center; padding: 4.5rem 0 4rem; }
+  .hero h1 { margin: 0 0 1.25rem; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.22; letter-spacing: -.035em; font-weight: 700; }
+  .hero p { margin: 0; max-width: 30em; color: var(--muted); }
+  .hero .count { margin-top: 1.75rem; color: var(--ink); font-weight: 600; }
+
+  .scope { position: relative; aspect-ratio: 1; margin: 2.5rem 3.5rem; }
+  .scope .disc {
+    position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--line);
+  }
+  .scope svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scope svg * { fill: none; stroke: var(--line); stroke-width: .35; vector-effect: non-scaling-stroke; }
+  .scope .ring { stroke-dasharray: 320; stroke-dashoffset: 320; animation: draw 1.4s ease-out forwards; }
+  .scope .ring:nth-child(2) { animation-delay: .15s; }
+  .scope .ring:nth-child(3) { animation-delay: .3s; }
+  .sweep {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(transparent 0 285deg, color-mix(in srgb, var(--accent) 38%, transparent) 360deg);
+    animation: spin var(--sweep) linear infinite;
+  }
+  .sector {
+    position: absolute; transform: translate(-50%, -50%);
+    font-size: .8rem; color: var(--muted); white-space: nowrap; transition: color .2s;
+  }
+  .sector.on { color: var(--accent); font-weight: 600; }
+  .blip {
+    position: absolute; width: .8rem; height: .8rem; margin: -.4rem;
+    border-radius: 50%; background: var(--c, var(--blip)); text-decoration: none;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);  /* 밝은 색 점도 흰 바탕에서 보이게 */
+    transition: transform .25s cubic-bezier(.3,1.5,.5,1), opacity .3s;
+  }
+  .blip::after { /* 스윕이 지나갈 때 퍼지는 파동 */
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid var(--c, var(--blip)); opacity: 0;
+    animation: ping var(--sweep) linear infinite; animation-delay: inherit;
+  }
+  .blip span {
+    position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%);
+    font-size: .8rem; font-weight: 600; color: var(--ink); white-space: nowrap;
+    opacity: 0; transition: opacity .2s;
+  }
+  .blip.named span, .blip:hover span, .blip:focus-visible span, .blip.hot span { opacity: 1; }
+  .blip:hover, .blip.hot { transform: scale(1.6); }
+  .blip.off { opacity: .15; }
+
+  /* ── 필터 ── */
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem; padding-bottom: 1.5rem; }
+  .chip {
+    font: inherit; font-size: .9rem; cursor: pointer; color: var(--muted);
+    padding: .35rem .95rem; border-radius: 999px;
+    background: transparent; border: 1px solid var(--line);
+    transition: background-color .2s, color .2s, border-color .2s;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* ── 카드 그리드 ── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.25rem; padding-bottom: 6rem; }
+  .card {
+    display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m);
+    text-decoration: none;
+    animation: rise .6s cubic-bezier(.2,.8,.2,1) backwards;
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-5px); border-color: var(--accent);
+    box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .mono-tile {
+    width: 3rem; height: 3rem; border-radius: var(--r-s); display: grid; place-items: center;
+    font-weight: 700; letter-spacing: -.02em; color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    transition: transform .4s cubic-bezier(.3,1.5,.5,1);
+  }
+  .card:hover .mono-tile { transform: rotate(-8deg) scale(1.08); }
+  .card h2 { margin: .4rem 0 0; font-size: 1.3rem; line-height: 1.35; letter-spacing: -.02em; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.65; flex: 1; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: .5rem; font-size: .8rem; color: var(--muted); }
+  .tag::before { content: "#"; }
+  .meta time { margin-left: auto; }
+  .empty { grid-column: 1 / -1; padding: 3rem 0; color: var(--muted); }
+
+  /* ── 상세 글 ── */
+  .article { max-width: 44rem; margin: 0 auto; padding: 3rem 0 7rem; }
+  .back { display: inline-block; margin-bottom: 2.5rem; color: var(--muted); font-size: .95rem; text-underline-offset: 4px; }
+  .back:hover { color: var(--ink); }
+  .article h1 { margin: 0 0 .75rem; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.2; letter-spacing: -.035em; }
+  .article .lede { margin: 0 0 1rem; font-size: 1.2rem; color: var(--muted); }
+  .article .meta { margin: 0 0 3rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); font-size: .85rem; }
+  .prose h2 { margin: 3rem 0 .9rem; font-size: 1.5rem; line-height: 1.35; letter-spacing: -.02em; }
+  .prose h3 { margin: 2rem 0 .6rem; font-size: 1.15rem; }
+  .prose h4 { margin: 1.5rem 0 .4rem; font-size: 1rem; color: var(--muted); }
+  .prose p, .prose ul, .prose ol, .prose pre, .prose blockquote { margin: 0 0 1.25rem; }
+  .prose ul, .prose ol { padding-left: 1.4rem; }
+  .prose li { margin-bottom: .4rem; }
+  .prose li::marker { color: var(--accent); }
+  .prose a { color: var(--accent); text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .prose code { font: 500 .88em "IBM Plex Mono", ui-monospace, monospace; background: var(--code-bg); padding: .15em .4em; border-radius: var(--r-s); }
+  .prose pre { background: var(--code-bg); padding: 1.1rem 1.25rem; border-radius: var(--r-s); overflow-x: auto; line-height: 1.6; }
+  .prose pre code { background: none; padding: 0; font-weight: 400; }
+  .prose blockquote { padding: .2rem 0 .2rem 1.25rem; border-left: 3px solid var(--blip); font-size: 1.15rem; font-weight: 500; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes ping { 0% { opacity: .9; transform: scale(1); } 22% { opacity: 0; transform: scale(3.6); } 100% { opacity: 0; } }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 1rem; padding: 2.5rem 0 2rem; }
+    .scope { width: min(100% - 7rem, 20rem); margin: 2.5rem auto; }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .scope .ring { stroke-dashoffset: 0; }
+    .sweep { transform: rotate(40deg); }
+    ::view-transition-group(*) { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#/"><i></i>AI-Rader</a>
+    <input class="search" id="q" type="search" placeholder="제목, 본문, 태그로 찾기" aria-label="글 검색">
+    <button class="theme" id="theme" aria-label="다크/라이트 모드 전환">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<!--
+  ═══ 글 추가 방법 ═══
+  아래에 <script type="text/markdown"> 블록을 하나 추가하면 카드·레이더·검색에 자동 반영된다.
+    data-slug     주소에 쓰일 영문 ID (#/slug)
+    data-title    제목
+    data-summary  카드에 보일 한 줄 요약
+    data-tags     쉼표로 구분. 첫 태그가 레이더 구역을 정한다.
+                  (코딩/개발, 영상/이미지, 생산성, 에이전트, 트렌드)
+    data-date     YYYY-MM-DD. 최근 글일수록 레이더 중심에 가깝다.
+    data-icon     카드 타일에 들어갈 1~2글자
+    data-color    레이더 점 색. 그 서비스의 대표 색(#RRGGBB). 생략하면 기본 주황.
+  본문 템플릿: ## 한 줄 정의 / ## 주목받은 이유 / ## 핵심 기능 / ## 활용 팁 / ## 관련 링크
+  지원 문법: ## 제목, 목록(-, 1.), **굵게**, `코드`, ``` 코드블록, > 인용, [링크](https://…)
+  '주목받은 이유'의 수치는 출처(회사 발표, 보도)를 밝히고 관련 링크에 근거를 단다.
+  '활용 팁'에는 사용법만 적는다. 실제로 써 보지 않은 체험담·평가는 쓰지 않는다.
+  주의: 본문에 "</script" 문자열을 쓰면 블록이 끊긴다.
+-->
+<script type="text/markdown" data-slug="claude-code" data-title="Claude Code"
+  data-summary="터미널에서 코드베이스를 직접 읽고 고치는 Anthropic의 코딩 에이전트."
+  data-tags="코딩/개발,에이전트" data-date="2026-12-06" data-icon="CC" data-color="#D97757">
+## 한 줄 정의
+
+> 채팅창이 아니라 내 터미널 안에서 일하는 코딩 에이전트.
+
+코드를 복사해 붙여 넣는 대신, 저장소를 통째로 읽고 파일을 수정하고 명령을 실행한 뒤 결과를 보고한다.
+
+## 주목받은 이유
+
+- 채팅창에 코드를 붙여 넣던 방식에서, 프로젝트 전체를 읽고 스스로 작업하는 방식으로 넘어가는 흐름을 대표하는 도구가 됐다.
+- 회사가 도입하기 전에 개인 개발자와 작은 팀이 먼저 직접 결제해 쓰면서 아래에서 위로 퍼졌다.
+- Anthropic 발표 기준으로 출시 6개월 만에 연환산 매출 10억 달러를 넘겼고, 2026년 2월에는 25억 달러로 보도됐다.
+
+## 핵심 기능
+
+- **코드베이스 탐색**: 파일을 스스로 검색하고 읽어서 맥락을 파악한다.
+- **직접 수정과 실행**: 파일 편집, 테스트 실행, git 커밋까지 한 흐름으로 처리한다.
+- **CLAUDE.md**: 프로젝트 규칙을 적어 두면 매 세션마다 읽고 따른다.
+- **확장**: MCP 서버, 스킬, 훅, 서브에이전트로 작업 방식을 바꿀 수 있다.
+
+## 활용 팁
+
+- "작동하게 해줘"보다 **"이 테스트를 통과시켜줘"**처럼 검증 가능한 목표로 말하면 완료 여부를 스스로 확인하게 할 수 있다.
+- 큰 작업은 계획부터 받아 보고 승인한 뒤 진행시킨다.
+- 반복해서 하는 지시는 `CLAUDE.md`에 옮겨 적는다.
+
+```bash
+npm install -g @anthropic-ai/claude-code
+cd my-project && claude
+```
+
+## 관련 링크
+
+- [공식 문서](https://docs.claude.com/en/docs/claude-code/overview)
+- [GitHub](https://github.com/anthropics/claude-code)
+- [Bloomberg: Anthropic을 키운 뜻밖의 히트작](https://www.bloomberg.com/news/articles/2026-02-20/the-surprise-hit-that-made-anthropic-into-an-ai-juggernaut-mlve4nc2)
+</script>
+
+<script type="text/markdown" data-slug="lovable" data-title="Lovable"
+  data-summary="문장으로 설명하면 풀스택 웹앱을 만들어 배포까지 해 주는 앱 빌더."
+  data-tags="코딩/개발,트렌드" data-date="2026-11-28" data-icon="Lv" data-color="#FF5C8A">
+## 한 줄 정의
+
+> 만들고 싶은 서비스를 말로 설명하면 동작하는 웹앱이 나오는 도구.
+
+코드를 몰라도 시작할 수 있는 이른바 바이브 코딩 계열의 대표 주자다.
+
+## 주목받은 이유
+
+- 코드를 모르는 사람도 말로 앱을 만든다는 바이브 코딩 흐름의 한가운데에 섰다.
+- 출시 8개월 만에 연간 반복 매출 1억 달러를 넘겼다고 밝혀, 가장 빨리 성장한 소프트웨어 회사로 보도됐다(2025년 7월). 2026년 3월에는 4억 달러로 보도됐다.
+- 오픈소스 프로젝트 GPT Engineer에서 출발해 초기부터 개발자 커뮤니티의 관심을 받았다.
+- 첫 프롬프트부터 디자인이 보기 좋게 나온다는 평가가 많다.
+
+## 핵심 기능
+
+- **프롬프트로 앱 생성**: 화면, 라우팅, 상태 관리가 갖춰진 React 앱을 만든다.
+- **백엔드 연결**: Supabase와 연동해 로그인과 데이터베이스를 붙인다.
+- **GitHub 동기화**: 생성된 코드를 저장소로 내보내 직접 이어서 개발할 수 있다.
+- **원클릭 배포**: 만든 앱을 바로 공개 주소로 띄운다.
+
+## 활용 팁
+
+- 아이디어를 **빠르게 눈으로 확인하는 프로토타입** 용도에 맞는다.
+- 첫 프롬프트에 화면 목록과 핵심 흐름을 구체적으로 적는다.
+- 규모가 커지면 GitHub로 내보내 Claude Code 같은 도구로 이어 갈 수 있다.
+
+## 관련 링크
+
+- [lovable.dev](https://lovable.dev)
+- [공식 문서](https://docs.lovable.dev)
+- [TechCrunch: 8개월 만에 ARR 1억 달러](https://techcrunch.com/2025/07/23/eight-months-in-swedish-unicorn-lovable-crosses-the-100m-arr-milestone)
+- [Bloomberg: 반복 매출 4억 달러](https://www.bloomberg.com/news/articles/2026-03-12/vibe-coding-startup-lovable-hits-400-million-recurring-revenue)
+</script>
+
+<script type="text/markdown" data-slug="pickle" data-title="Pickle"
+  data-summary="화상 회의용 AI 분신에서 출발해, 기억을 쌓는 개인 AI와 AR 안경으로 넓혀 간 스타트업."
+  data-tags="생산성,트렌드" data-date="2026-11-15" data-icon="Pk" data-color="#22C55E">
+## 한 줄 정의
+
+> 사용자의 기억을 바탕으로 먼저 움직이는 개인용 AI를, 소프트웨어와 안경으로 만드는 회사.
+
+Y Combinator 출신 스타트업이다. 처음에는 화상 회의에 대신 나오는 AI 분신으로 알려졌고, 지금은 스스로를 기억 기반의 개인 운영체제라고 소개한다.
+
+## 주목받은 이유
+
+- 2026년 1월 Pickle 1 공개 영상이 수백만 회 조회되며 퍼졌다. 일상을 기억하는 안경이라는 설명이 영화 속 AI 비서를 떠올리게 했다.
+- 곧바로 진위 논란이 붙었다. XR 업계 인사들이 영상이 CGI에 기대고 있고 이 크기의 안경으로는 구현하기 어렵다고 지적했고, 대표가 공개적으로 반박했다.
+- 선주문은 799달러(예약금 200달러), 2026년 2분기 출시 목표로 받았다. 독립적인 실사용 검증은 찾지 못했다.
+
+## 핵심 기능
+
+- **AI 분신(초기 제품)**: 내 모습의 아바타가 목소리에 맞춰 입 모양을 맞춰, 카메라를 켜지 않고 회의에 참여하게 해 준다.
+- **Chat**: 웹에서 쓰는 창작용 AI 앱.
+- **Pickle 1**: AI가 들어간 AR 안경. 일상을 기억해 두었다가 먼저 도와주는 동반자를 지향하며, 사전 예약을 받았다고 보도됐다.
+
+## 활용 팁
+
+- 이름이 같은 다른 서비스가 여럿 있다(로컬 데스크톱 비서 PickleAI 등). 찾아볼 때 YC의 Pickle인지 확인한다.
+- 분신 제품과 안경은 성격이 전혀 다르다. 어느 쪽 이야기인지 구분해서 읽는다.
+- 분신을 회의에 쓸 때는 상대에게 클론이라는 사실을 미리 알린다.
+- 안경을 예약하기 전에 실제 출시 여부와 독립적인 사용 후기가 나왔는지 확인한다.
+
+## 관련 링크
+
+- [Y Combinator 회사 소개](https://www.ycombinator.com/companies/pickle-2)
+- [YC 출시 글: 화상 회의용 AI 분신](https://www.ycombinator.com/launches/MnF-pickle-ai-body-double-for-video-calls)
+- [eWeek: Pickle 1 AR 안경](https://www.eweek.com/fr/news/pickle-soul-computer-ar-glasses-neuron/)
+- [The Neuron: 화제가 된 뒤 가짜 논란](https://www.theneuron.ai/newsletter/pickle-1-ar-glasses-go-viral-then-get-called-fake/)
+- [Daring Fireball: 비판적 시각](https://daringfireball.net/2026/01/pickle_smells_like_a_cult)
+</script>
+
+<script type="text/markdown" data-slug="higgsfield" data-title="Higgsfield (힉스필드)"
+  data-summary="여러 회사의 영상·이미지 생성 모델을 한곳에서 골라 쓰는 AI 영상 제작 스튜디오."
+  data-tags="영상/이미지,트렌드" data-date="2026-12-06" data-icon="Hf" data-color="#C6F432">
+## 한 줄 정의
+
+> 영상 생성 모델을 하나씩 구독하는 대신, 한 화면에서 골라 쓰게 해 주는 제작 플랫폼.
+
+자체 모델과 외부 모델을 함께 제공하고, 그 위에 캐릭터 유지와 광고 제작 같은 도구를 얹었다.
+
+## 주목받은 이유
+
+- 돌리, 크래시 줌, 아크 같은 카메라 움직임을 프리셋 하나로 적용하게 해, 짧은 영상을 만드는 사람들 사이에서 퍼졌다.
+- 유행하는 영상의 동작과 카메라를 그대로 따라 만드는 Viral Presets로 SNS용 영상을 빠르게 찍어 낼 수 있게 했다.
+- Sora 2, Veo 3.1 같은 화제의 모델을 한 구독으로 써 볼 수 있다.
+- 회사 발표로는 하루 600만 건이 생성된다. 자체 수치라 외부 검증은 없다.
+
+## 핵심 기능
+
+- **멀티 모델**: Sora 2, Veo 3.1, Kling 3.0, WAN 2.6, Seedance 2.0 같은 외부 영상 모델을 같은 화면에서 쓴다.
+- **자체 모델**: 사진 같은 이미지를 만드는 Soul 2.0, 영화풍 이미지의 Soul Cinema, 영화풍 영상의 Higgsfield DOP.
+- **Soul ID**: 같은 인물을 여러 컷에서 일관되게 유지한다.
+- **부가 도구**: 모션 디자인용 Vibe Motion, 음성 합성·목소리 교체·영상 번역.
+- **Marketing Studio**: 상품 페이지 링크를 넣으면 광고 소재를 만들어 준다.
+
+## 활용 팁
+
+- 같은 프롬프트를 모델만 바꿔 돌려 보고 장면에 맞는 것을 고른다.
+- 인물이 반복해 나오는 영상은 Soul ID로 캐릭터를 먼저 고정하고 시작한다.
+- 제공 모델 목록은 자주 바뀐다. 쓰기 전에 공식 변경 내역을 확인한다.
+
+## 관련 링크
+
+- [higgsfield.ai](https://higgsfield.ai)
+- [회사 소개](https://higgsfield.ai/about)
+- [프리셋 출시 글 (2025년 4월)](https://higgsfield.ai/posts/40AzwRi62at5mD92GyhEUE)
+</script>
+
+<script type="text/markdown" data-slug="gemma" data-title="Gemma"
+  data-summary="Google이 공개하는 오픈 모델 제품군. 최신 Gemma 4는 Apache 2.0 라이선스로 나왔다."
+  data-tags="트렌드,코딩/개발" data-date="2026-12-06" data-icon="Gm" data-color="#4285F4">
+## 한 줄 정의
+
+> 내려받아 내 기기에서 직접 돌릴 수 있는 Google의 오픈 모델.
+
+API로만 쓰는 Gemini와 달리 가중치가 공개되어 있어, 스마트폰부터 워크스테이션까지 직접 올려 쓴다.
+
+## 주목받은 이유
+
+- Google이 만든 모델을 무료로 내려받아 내 기기에서 돌릴 수 있다.
+- Gemma 4에서 라이선스를 Apache 2.0으로 바꾼 것이 가장 큰 화제였다. 이전 세대의 사용 제약이 사라졌다.
+- 출시 당시 Google 발표 기준으로 31B 모델이 Arena 텍스트 순위에서 오픈 모델 3위에 올랐다.
+- 가장 작은 모델은 스마트폰에서 돌아간다.
+
+## 핵심 기능
+
+- **Gemma 4 (2026년 4월 2일 공개)**: 네 가지 크기로 나왔다.
+- **E2B, E4B**: 스마트폰 같은 엣지 기기용. 음성을 바로 입력받아 기기 안에서 이해한다.
+- **26B MoE, 31B Dense**: 워크스테이션급 모델.
+- **Apache 2.0 라이선스**: 이전 세대보다 제약이 줄어 상업적 이용과 수정이 자유롭다.
+- **후속 공개**: 4월에 MTP(다중 토큰 예측) 변형, 6월에 12B Unified가 릴리스 기록에 올라와 있다.
+
+## 활용 팁
+
+- 기기 사양에 맞는 크기부터 고른다. 휴대폰이나 노트북은 E2B·E4B, GPU가 있는 장비는 26B·31B.
+- 데이터를 밖으로 내보낼 수 없는 작업에 로컬 모델이 맞는다.
+- 라이선스가 Apache 2.0으로 바뀐 것은 4세대부터다. 이전 세대 모델을 쓸 때는 조건을 따로 확인한다.
+
+## 관련 링크
+
+- [Google 블로그: Gemma 4 발표](https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/)
+- [Gemma 릴리스 기록](https://ai.google.dev/gemma/docs/releases)
+- [The Next Web: Apache 2.0 전환](https://thenextweb.com/news/google-gemma-4-open-models-apache-2-launch)
+</script>
+
+<script type="text/markdown" data-slug="qwen" data-title="Qwen"
+  data-summary="Alibaba의 대형 언어 모델 시리즈. 오픈 가중치 모델과 API 전용 플래그십이 함께 나온다."
+  data-tags="트렌드,에이전트" data-date="2026-12-06" data-icon="Qw" data-color="#615CED">
+## 한 줄 정의
+
+> Alibaba가 만드는 언어 모델 제품군으로, 중국발 오픈 모델의 대표 주자.
+
+작은 모델은 가중치를 공개하고, 가장 큰 모델은 클라우드 API로 제공하는 두 갈래로 나온다.
+
+## 주목받은 이유
+
+- 플래그십급 모델의 가중치를 공개해 왔다. Qwen3.5-397B-A17B는 훨씬 큰 Qwen3-Max에 맞먹는 성능이라고 발표됐다.
+- 가격이 싸다. Qwen3.5는 비용을 60% 낮추고 처리량을 8배 늘렸다고 보도됐다.
+- Qwen3.6-Max-Preview는 코딩과 에이전트 벤치마크 여러 개에서 1위라고 Alibaba가 밝혔다.
+- 최상위 모델을 API 전용으로 돌리기 시작한 점은, 중국 연구소들이 오픈소스에서 유료 서비스로 옮겨 간다는 논쟁거리가 됐다.
+
+## 핵심 기능
+
+- **Qwen3.5 (2026년 2월)**: 오픈 가중치 플래그십 Qwen3.5-397B-A17B. 처음부터 멀티모달로 설계됐다.
+- **Qwen3.6-Plus (2026년 4월)**: 에이전트형 코딩과 멀티모달 이해·추론을 강화한 플래그십.
+- **Qwen3.6-35B-A3B**: 추론할 때 30억 개 파라미터만 활성화하는 오픈 모델.
+- **Qwen3.6-Max-Preview**: 가장 강력한 모델로 소개됐다. 컨텍스트 256k 토큰, 출시 시점에는 텍스트 전용이며 API로만 쓴다.
+
+## 활용 팁
+
+- 직접 돌릴 것인지 API로 쓸 것인지부터 정한다. 가중치가 공개된 것은 작은 쪽 모델이다.
+- 모델 이름의 A3B, A17B는 실제로 활성화되는 파라미터 규모다. 전체 크기와 구분해서 읽는다.
+- API는 Qwen Studio와 Alibaba Cloud Model Studio에서 쓴다.
+
+## 관련 링크
+
+- [Alibaba Cloud: Qwen3.6-Plus 발표](https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen3-6-plus-to-accelerate-agentic)
+- [Alibaba Group: Qwen3.5 공개](https://www.alibabagroup.com/document-1960233590314762240)
+- [eWeek: Qwen3.5 비용과 처리량](https://www.eweek.com/news/alibaba-qwen35-ai-model-launch/)
+</script>
+
+<script>
+const CATS = ['코딩/개발', '영상/이미지', '생산성', '에이전트', '트렌드'];
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ponytail: 문서 상단 주석에 적은 문법만 지원하는 미니 마크다운. 표·이미지·중첩 목록이 필요해지면 marked로 교체.
+function md(src) {
+  const inline = s => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const lines = src.trim().split('\n'), out = [];
+  let i = 0, m;
+  const take = re => { const got = []; while (i < lines.length && (m = lines[i].match(re))) { got.push(m[1]); i++; } return got; };
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.startsWith('```')) {
+      const code = [];
+      for (i++; i < lines.length && !lines[i].startsWith('```'); i++) code.push(lines[i]);
+      i++;
+      out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
+    } else if ((m = l.match(/^(#{1,3})\s+(.*)/))) { out.push(`<h${m[1].length + 1}>${inline(m[2])}</h${m[1].length + 1}>`); i++; }
+    else if (/^>\s?/.test(l)) out.push(`<blockquote>${take(/^>\s?(.*)/).map(inline).join('<br>')}</blockquote>`);
+    else if (/^[-*]\s+/.test(l)) out.push(`<ul>${take(/^[-*]\s+(.*)/).map(x => `<li>${inline(x)}</li>`).join('')}</ul>`);
+    else if (/^\d+\.\s+/.test(l)) out.push(`<ol>${take(/^\d+\.\s+(.*)/).map(x => `<li>${inline(x)}</li>`).join('')}</ol>`);
+    else if (!l.trim()) i++;
+    else {
+      const p = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|>|[-*]\s|\d+\.\s|```)/.test(lines[i])) p.push(lines[i++]);
+      out.push(`<p>${inline(p.join(' '))}</p>`);
+    }
+  }
+  return out.join('\n');
+}
+console.assert(md('# a\n\n- **b** `<c>`\n\ntext') === '<h2>a</h2>\n<ul><li><strong>b</strong> <code>&lt;c&gt;</code></li></ul>\n<p>text</p>', 'md 파서 자가 점검 실패');
+
+const posts = [...document.querySelectorAll('script[type="text/markdown"]')].map(el => ({
+  ...el.dataset,
+  tags: el.dataset.tags.split(',').map(t => t.trim()),
+  body: el.textContent,
+})).sort((a, b) => b.date.localeCompare(a.date));
+
+// 레이더 좌표: 첫 태그 → 구역(각도), 최신순 → 중심에서의 거리
+posts.forEach((p, i) => {
+  const sector = Math.max(0, CATS.indexOf(p.tags[0]));
+  const jitter = [...p.slug].reduce((n, c) => n + c.charCodeAt(0), 0) % 44 - 22;
+  p.angle = sector * 72 + 36 + jitter;
+  p.r = 13 + 30 * (posts.length > 1 ? i / (posts.length - 1) : 0);
+});
+
+const polar = (deg, r) => { const a = deg * Math.PI / 180; return `left:${50 + r * Math.sin(a)}%;top:${50 - r * Math.cos(a)}%`; };
+const metaHTML = p => `<div class="meta">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}<time datetime="${p.date}">${p.date.replaceAll('-', '.')}</time></div>`;
+
+let tag = '', query = '';
+const matches = p => (!tag || p.tags.includes(tag)) &&
+  (!query || [p.title, p.summary, p.tags.join(' '), p.body].join(' ').toLowerCase().includes(query));
+
+function listView() {
+  const spoke = d => { const a = d * Math.PI / 180; return `<line x1="50" y1="50" x2="${50 + 50 * Math.sin(a)}" y2="${50 - 50 * Math.cos(a)}"/>`; };
+  $('#app').innerHTML = `
+    <section class="hero">
+      <div>
+        <h1>쏟아지는 AI 소식에서 쓸 만한 것만 잡아 둡니다</h1>
+        <p>레이더의 점 하나가 글 하나입니다. 방향은 분야를, 중심까지의 거리는 얼마나 최근에 포착했는지를 뜻합니다.</p>
+        <p class="count">지금까지 ${posts.length}개를 포착했습니다.</p>
+      </div>
+      <div class="scope">
+        <div class="disc">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="ring" cx="50" cy="50" r="16"/><circle class="ring" cx="50" cy="50" r="32"/><circle class="ring" cx="50" cy="50" r="48"/>
+            ${CATS.map((_, i) => spoke(i * 72)).join('')}
+          </svg>
+          <div class="sweep"></div>
+        </div>
+        ${CATS.map((c, i) => `<span class="sector" data-cat="${c}" style="${polar(i * 72 + 36, 60)}">${c}</span>`).join('')}
+        ${posts.map((p, i) => `<a class="blip ${i < 5 ? 'named' : ''}" href="#/${p.slug}" data-slug="${p.slug}"
+            style="${p.color ? `--c:${esc(p.color)};` : ''}${polar(p.angle, p.r)};animation-delay:calc(var(--sweep) * ${(p.angle / 360).toFixed(3)})"><span>${esc(p.title)}</span></a>`).join('')}
+      </div>
+    </section>
+    <div class="filters" role="group" aria-label="카테고리 필터">
+      ${['', ...CATS].map(c => `<button class="chip" data-tag="${c}">${c || '전체'}</button>`).join('')}
+    </div>
+    <section class="grid" id="grid" aria-live="polite"></section>`;
+  drawGrid();
+}
+
+function drawGrid() {
+  const shown = posts.filter(matches);
+  $('#grid').innerHTML = shown.map((p, i) => `
+    <a class="card" href="#/${p.slug}" data-slug="${p.slug}" style="animation-delay:${i * 70}ms">
+      <div class="mono-tile" aria-hidden="true">${esc(p.icon)}</div>
+      <h2>${esc(p.title)}</h2>
+      <p>${esc(p.summary)}</p>
+      ${metaHTML(p)}
+    </a>`).join('') || `<p class="empty">조건에 맞는 글이 없습니다. 검색어를 지우거나 '전체'를 눌러 보세요.</p>`;
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.tag === tag));
+  document.querySelectorAll('.sector').forEach(s => s.classList.toggle('on', s.dataset.cat === tag));
+  document.querySelectorAll('.blip').forEach(b => b.classList.toggle('off', !shown.some(p => p.slug === b.dataset.slug)));
+}
+
+function articleView(p) {
+  $('#app').innerHTML = `
+    <article class="article">
+      <a class="back" href="#/">목록으로 돌아가기</a>
+      <h1>${esc(p.title)}</h1>
+      <p class="lede">${esc(p.summary)}</p>
+      ${metaHTML(p)}
+      <div class="prose">${md(p.body)}</div>
+    </article>`;
+}
+
+function route(e) {
+  const p = posts.find(p => p.slug === decodeURIComponent(location.hash.slice(2)));
+  const draw = () => { p ? articleView(p) : listView(); scrollTo(0, 0); document.title = p ? `${p.title} | AI-Rader` : 'AI-Rader'; };
+  // 첫 로드(e 없음)는 전환 없이 바로 그린다: 전환 중에는 클릭이 막힌다
+  e && document.startViewTransition && !document.hidden ? document.startViewTransition(draw) : draw();
+}
+
+addEventListener('hashchange', route);
+$('#q').addEventListener('input', e => {
+  query = e.target.value.trim().toLowerCase();
+  if ($('#grid')) drawGrid(); else location.hash = '#/';   // 글을 읽다 검색하면 목록으로
+});
+$('#app').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (chip) { tag = chip.dataset.tag; drawGrid(); }
+});
+// 카드에 올리면 레이더의 해당 점이 반응
+for (const [ev, on] of [['mouseover', true], ['mouseout', false]])
+  $('#app').addEventListener(ev, e => {
+    const card = e.target.closest('.card');
+    if (card) $(`.blip[data-slug="${card.dataset.slug}"]`)?.classList.toggle('hot', on);
+  });
+$('#theme').addEventListener('click', () => {
+  document.documentElement.dataset.theme = localStorage.theme =
+    document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+route();
+</script>
+</body>
+</html>
